@@ -14,6 +14,7 @@ Riders can submit a trip request while matching runs in the background and track
 
 
 <br>
+
 ## Data Entities
 
 ### MySQL records
