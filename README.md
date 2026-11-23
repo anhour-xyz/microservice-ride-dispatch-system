@@ -13,6 +13,7 @@ Riders can submit a trip request while matching runs in the background and track
 <ins> Tech Stack: Java, Spring Boot, Redis, Kafka, MySQL, Docker, AWS </ins>
 
 
+<br>
 ## Data Entities
 
 ### MySQL records
@@ -41,7 +42,7 @@ The Location service stores driver locations in `drivers:locations`. Each member
 | `ride.requested` | Ride | Matching | Ride ID, rider ID, pickup and drop-off addresses and coordinates |
 | `ride.matched` | Matching | Ride and Notification | Ride ID, rider ID, driver ID, driver coordinates, distance to pickup in kilometers |
 
-
+<br>
 
 ## APIs Design
 
