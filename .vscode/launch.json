@@ -42,6 +42,16 @@
         "projectName": "notification-service",
         "cwd": "${workspaceFolder}/notification-service/notification-service",
         "envFile": "${workspaceFolder}/notification-service/notification-service/.env.local"
+    },
+    {
+        "type": "java",
+        "name": "Spring Boot-UserServiceApplication<user-service>",
+        "request": "launch",
+        "cwd": "${workspaceFolder}",
+        "mainClass": "com.rideshare.user_service.UserServiceApplication",
+        "projectName": "user-service",
+        "args": "",
+        "envFile": "${workspaceFolder}/.env"
     }
 ]
 }

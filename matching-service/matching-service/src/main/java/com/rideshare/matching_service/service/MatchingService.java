@@ -34,7 +34,6 @@ public class MatchingService {
             event.getPickupLatitude(),
             event.getPickupLongitude(),
             DEFAULT_SEARCH_RADIUS_KM
-
         );
 
         if (nearByDrivers.isEmpty()){

@@ -1,11 +1,91 @@
 # Microservice-Based Ride Dispatch System 🚙
 
 ## Overview:
-This is a microservice-based ride dispatch backend system that manages ride requests, live driver locations, automatic driver matching and complete ride sharing lifecycle. User service, authentication service and notification service are also integrated into the system for user authentication and authorization. The main purpose is to build a scalable and low-latency backend system that can efficiently discover available drivers and make optimal matching decisions. It aims to provide a reliable using experience for both customers and drivers.
+This is a microservice-based ride dispatch system, similar to Uber or Lyft. The main problem I wanted to solve was how to efficiently match riders with nearby available drivers while handling real-time location updates, ride assignments, and notifications.
+
+I first defined the business requirements into data models and API endpoints, then based on that built six Spring Boot services for the backend. I used Redis GEO to find nearby drivers, MySQL to store rides and accounts, and Kafka to coordinate matching and notifications.
+
+Riders can submit a trip request while matching runs in the background and track its status until a driver is assigned. Drivers can go online and share their location so the system can consider them for nearby trips.
+
 
 <br>
 
 <ins> Tech Stack: Java, Spring Boot, Redis, Kafka, MySQL, Docker, AWS </ins>
+
+
+## Data Entities
+
+### MySQL records
+
+| Service | Entity | Tables | Key fields |
+| --- | --- | --- | --- |
+| Authentication | Credential | `credentials`, `credential_roles` | User ID, email, password hash, roles, enabled status, email verification status |
+| Authentication | Refresh token | `refresh_tokens` | Token ID, user ID, token hash, expiration time, revocation time |
+| Authentication | Email verification token | `email_verification_tokens` | Token ID, user ID, token hash, expiration time, time used |
+| User | User profile | `users`, `user_roles` | User ID, display name, phone number, account status, roles, timestamps |
+| Ride | Ride | `rides` | Ride ID, rider ID, optional driver ID, pickup and drop-off details, status, estimated and actual fares, timestamps |
+
+### Redis GEO index
+
+The Location service stores driver locations in `drivers:locations`. Each member is a driver ID with its latest reported longitude and latitude. Matching queries this index through the Location service to find drivers near a pickup.
+
+### Entity relationships
+
+- An authentication account and its user profile share the same user ID.
+- Riders and drivers are roles on the user model. Each ride stores a rider ID and gains a driver ID when a match is recorded.
+
+### Kafka events
+
+| Event | Publisher | Consumers | Key fields |
+| --- | --- | --- | --- |
+| `ride.requested` | Ride | Matching | Ride ID, rider ID, pickup and drop-off addresses and coordinates |
+| `ride.matched` | Matching | Ride and Notification | Ride ID, rider ID, driver ID, driver coordinates, distance to pickup in kilometers |
+
+
+
+## APIs Design
+
+```text
+
+Location Service:
+
+POST /api/v1/locationsdrivers/update
+GET /api/v1/locations/drivers/nearby
+DELETE /api/v1/locations/drivers/{driverId}
+
+
+
+Ride Service:
+
+POST /api/v1/rides/request
+GET /api/v1/rides/{riderId}
+GET /api/v1/rides/rider/{rideId}
+PUT /api/v1/rides/{rideId}/start
+PUT /api/v1/rides/{rideId}/complete
+PATCH /api/v1/rides/{rideId}/cancel
+
+
+
+User Service:
+
+POST /api/v1/users/me
+GET /api/v1/users/me
+PATCH /api/v1/users/me
+DELETE /api/v1/users/me
+
+
+
+Authentication Service:
+
+POST /api/v1/auth/register
+POST /api/v1/auth/login
+POST /api/v1/auth/refresh
+POST /api/v1/auth/logout
+GET /api/v1/auth/me
+POST /api/v1/auth/verify-email
+POST /api/v1/auth/resend-verification
+
+```
 
 
 <br>
@@ -15,8 +95,8 @@ This is a microservice-based ride dispatch backend system that manages ride requ
                          Rider App / Driver App
                                   |
                                   |
-                            API Gateway
-                    (Routing + JWT Validation)
+                                 API
+                      (Routing + JWT Validation)
                                   |
           ------------------------------------------------
           |              |              |                |
@@ -45,7 +125,9 @@ This is a microservice-based ride dispatch backend system that manages ride requ
  (Nearby Drivers)
 ```
 
-## Project Details
+<br>
+
+## Service Details
 
 1. Location Service
 
@@ -107,50 +189,3 @@ This is a microservice-based ride dispatch backend system that manages ride requ
 <br>
 
 <img width="560" height="290" alt="image" src="https://github.com/user-attachments/assets/b1f784b3-de80-4f42-8027-b1e84767de6b" />
-
-
-## APIs Development
-
-```text
-
-Location Service:
-
-POST /api/v1/locationsdrivers/update
-GET /api/v1/locations/drivers/nearby
-DELETE /api/v1/locations/drivers/{driverId}
-
-
-
-Ride Service:
-
-POST /api/v1/rides/request
-GET /api/v1/rides/{riderId}
-GET /api/v1/rides/rider/{rideId}
-PUT /api/v1/rides/{rideId}/start
-PUT /api/v1/rides/{rideId}/complete
-PATCH /api/v1/rides/{rideId}/cancel
-
-
-
-User Service:
-
-POST /api/v1/users/me
-GET /api/v1/users/me
-PATCH /api/v1/users/me
-DELETE /api/v1/users/me
-
-
-
-Authentication Service:
-
-POST /api/v1/auth/register
-POST /api/v1/auth/login
-POST /api/v1/auth/refresh
-POST /api/v1/auth/logout
-GET /api/v1/auth/me
-POST /api/v1/auth/verify-email
-POST /api/v1/auth/resend-verification
-
-```
-
-

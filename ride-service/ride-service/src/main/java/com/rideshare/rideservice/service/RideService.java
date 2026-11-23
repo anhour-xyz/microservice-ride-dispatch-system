@@ -18,7 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j
-@RequiredArgsConstructor
+@RequiredArgsConstructor 
 public class RideService {
 
     private static final String RIDE_REQUESTED_TOPIC = "ride.requested";

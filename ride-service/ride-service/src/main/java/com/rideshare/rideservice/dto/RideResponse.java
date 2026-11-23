@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 
 public class RideResponse{
-
-
     private String id;
     private String riderId;
     private String driverId;

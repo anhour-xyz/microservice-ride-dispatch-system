@@ -33,7 +33,7 @@ public class LocationController {
         @RequestBody DriverLocationRequest driverLocationRequest
     ){
         locationService.updateDriverLocation(driverLocationRequest);
-        return ResponseEntity.ok("Driver Location updated");
+        return ResponseEntity.ok("Driver's location updated");
     }
 
     //matching service call when ride is requested

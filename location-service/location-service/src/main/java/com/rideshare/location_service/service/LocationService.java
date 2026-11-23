@@ -18,7 +18,7 @@ import java.util.List;
 
 @Service
 @Slf4j
-@RequiredArgsConstructor
+@RequiredArgsConstructor 
 public class LocationService {
 
     private final RedisTemplate<String, String> redisTemplate;

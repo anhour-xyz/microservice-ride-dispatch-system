@@ -11,7 +11,6 @@ import lombok.Data;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RideRequestedEvent {
-    
     private String riderId;
     private String rideId;
     private double pickupLatitude;
