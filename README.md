@@ -15,11 +15,8 @@ First I defined the business requirements into data models and API endpoints, th
 
 ## Data Entities
 
-### Data objects and entities
 
-Early in development, I turned the requirements for authentication, user profiles, and ride dispatch into these data models.
-
-| Data object or entity | Purpose | Key fields |
+| Data Object | Purpose | Key fields |
 | --- | --- | --- |
 | Credential | Supports sign-in and access control | User ID, email, password hash, roles, enabled status, email verification status |
 | Refresh token | Lets users renew their sessions | Token ID, user ID, token hash, expiration time, revocation time |
