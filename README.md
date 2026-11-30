@@ -3,9 +3,7 @@
 ## Overview:
 This is a microservice-based ride dispatch system, similar to Uber or Lyft. The main problem I wanted to solve was how to efficiently match riders with nearby available drivers while handling real-time location updates, ride assignments, and notifications.
 
-I first defined the business requirements into data models and API endpoints, then based on that built six Spring Boot services for the backend. I used Redis GEO to find nearby drivers, MySQL to store rides and accounts, and Kafka to coordinate matching and notifications.
-
-Riders can submit a trip request while matching runs in the background and track its status until a driver is assigned. Drivers can go online and share their location so the system can consider them for nearby trips.
+First I defined the business requirements into data models and API endpoints, then based on that built six Spring Boot services for the backend. Each of the services handle a specific business cases, for instance, Ride Service, Match Service, Location Service, etc. I used Redis GEO to find nearby drivers, MySQL to store rides and accounts, and Kafka to coordinate matching and notifications.
 
 
 <br>
@@ -17,15 +15,17 @@ Riders can submit a trip request while matching runs in the background and track
 
 ## Data Entities
 
-### MySQL records
+### Data objects and entities
 
-| Service | Entity | Tables | Key fields |
-| --- | --- | --- | --- |
-| Authentication | Credential | `credentials`, `credential_roles` | User ID, email, password hash, roles, enabled status, email verification status |
-| Authentication | Refresh token | `refresh_tokens` | Token ID, user ID, token hash, expiration time, revocation time |
-| Authentication | Email verification token | `email_verification_tokens` | Token ID, user ID, token hash, expiration time, time used |
-| User | User profile | `users`, `user_roles` | User ID, display name, phone number, account status, roles, timestamps |
-| Ride | Ride | `rides` | Ride ID, rider ID, optional driver ID, pickup and drop-off details, status, estimated and actual fares, timestamps |
+Early in development, I turned the requirements for authentication, user profiles, and ride dispatch into these data models.
+
+| Data object or entity | Purpose | Key fields |
+| --- | --- | --- |
+| Credential | Supports sign-in and access control | User ID, email, password hash, roles, enabled status, email verification status |
+| Refresh token | Lets users renew their sessions | Token ID, user ID, token hash, expiration time, revocation time |
+| Email verification token | Confirms that a user controls their email address | Token ID, user ID, token hash, expiration time, time used |
+| User | Stores account details for riders and drivers | User ID, display name, phone number, account status, roles, timestamps |
+| Ride | Tracks a trip from request through matching and completion or cancellation | Ride ID, rider ID, optional driver ID, pickup and drop-off details, status, estimated and actual fares, timestamps |
 
 ### Redis GEO index
 
