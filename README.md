@@ -1,17 +1,22 @@
 # Microservice-Based Ride Dispatch System 🚙
 
-## Overview:
-This is a microservice-based ride dispatch system, similar to Uber or Lyft. The main problem I wanted to solve was how to efficiently match riders with nearby available drivers while handling real-time location updates, ride assignments, and notifications.
+## Overview
 
-First I defined the business requirements into data models and API endpoints, then based on that built six Spring Boot services for the backend. Each of the services handle a specific business cases, for instance, Ride Service, Match Service, Location Service, etc. I used Redis GEO to find nearby drivers, MySQL to store rides and accounts, and Kafka to coordinate matching and notifications.
+This project started with a question I had while using Uber. After I tapped to request a ride, how did the app find out where nearby drivers were, decide who should pick me up, and let us both know so quickly? So I try to built a small ride dispatch system and want to explore what happens between requesting a ride and seeing that a driver has been assigned. How can a system quickly get the location data and coordinating the assignment efficiently is what I want to know.
+
+| Service | Responsibility |
+| --- | --- |
+| Authentication | Registers accounts, verifies email addresses, and manages sign-in with JWT access tokens and refresh tokens. |
+| User | Creates, retrieves, updates, and deletes user profiles. |
+| Ride | Stores ride requests and assignments in MySQL and manages the ride lifecycle through start, completion, or cancellation. |
+| Location | Stores each driver's latest coordinates in Redis GEO under `drivers:locations` and searches for drivers within a radius of the pickup. |
+| Matching | Consumes `ride.requested` from Kafka, queries the Location service, scores nearby drivers, and publishes `ride.matched` when it selects a driver. |
+| Notification | Sends verification links by email and pushes ride-match alerts to riders.|
+
+When a rider requests a trip, the Ride service saves it and publishes `ride.requested`. After Matching finds and get a driver and publishes `ride.matched`, the Ride service records the assignment and the Notification service sends the alerts. 
 
 
-<br>
-
-<ins> Tech Stack: Java, Spring Boot, Redis, Kafka, MySQL, Docker, AWS </ins>
-
-
-<br>
+**Tech stack** · React, Java, Spring Boot, MySQL, Redis, Kafka, Docker, AWS
 
 ## Data Entities
 
@@ -23,17 +28,10 @@ First I defined the business requirements into data models and API endpoints, th
 | Email verification token | Confirms that a user controls their email address | Token ID, user ID, token hash, expiration time, time used |
 | User | Stores account details for riders and drivers | User ID, display name, phone number, account status, roles, timestamps |
 | Ride | Tracks a trip from request through matching and completion or cancellation | Ride ID, rider ID, optional driver ID, pickup and drop-off details, status, estimated and actual fares, timestamps |
+| Driver location | Stores each driver's latest reported position in the Redis GEO index `drivers:locations` | Driver ID, longitude, latitude |
 
-### Redis GEO index
 
-The Location service stores driver locations in `drivers:locations`. Each member is a driver ID with its latest reported longitude and latitude. Matching queries this index through the Location service to find drivers near a pickup.
-
-### Entity relationships
-
-- An authentication account and its user profile share the same user ID.
-- Riders and drivers are roles on the user model. Each ride stores a rider ID and gains a driver ID when a match is recorded.
-
-### Kafka events
+## Kafka events
 
 | Event | Publisher | Consumers | Key fields |
 | --- | --- | --- | --- |
@@ -53,7 +51,6 @@ GET /api/v1/locations/drivers/nearby
 DELETE /api/v1/locations/drivers/{driverId}
 
 
-
 Ride Service:
 
 POST /api/v1/rides/request
@@ -64,14 +61,12 @@ PUT /api/v1/rides/{rideId}/complete
 PATCH /api/v1/rides/{rideId}/cancel
 
 
-
 User Service:
 
 POST /api/v1/users/me
 GET /api/v1/users/me
 PATCH /api/v1/users/me
 DELETE /api/v1/users/me
-
 
 
 Authentication Service:
@@ -95,7 +90,7 @@ POST /api/v1/auth/resend-verification
                                   |
                                   |
                                  API
-                      (Routing + JWT Validation)
+                              JWT Validation
                                   |
           ------------------------------------------------
           |              |              |                |
@@ -165,11 +160,9 @@ POST /api/v1/auth/resend-verification
 <br>
  
 4. Notification Service
-- Firebase Cloud Messaging
 - Driver notification (new ride request)
 - Rider notification (driver accepted)
-- Real-time updates
-- Email notifications
+- Email verification
 
 <br>
 
@@ -182,7 +175,6 @@ POST /api/v1/auth/resend-verification
 
 7. Authentication Service
 - Email authentication
-- OTP verification
 - JWT tokens
 
 <br>
