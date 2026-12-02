@@ -82,8 +82,15 @@ GET /api/v1/auth/me
 POST /api/v1/auth/verify-email
 POST /api/v1/auth/resend-verification
 
+
+Notification Service:
+
+GET /api/v1/notifications/stream/{userId}
+POST /api/v1/internal/email/verification
+
 ```
 
+The notification stream delivers live ride-match alerts using Server-Sent Events (SSE). The internal email endpoint receives `recipient` and `verificationUrl` from the Authentication service.
 
 <br>
 
