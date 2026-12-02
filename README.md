@@ -18,6 +18,8 @@ When a rider requests a trip, the Ride service saves it and publishes `ride.requ
 
 **Tech stack** · React, Java, Spring Boot, MySQL, Redis, Kafka, Docker, AWS
 
+<br>
+
 ## Data Entities
 
 
@@ -30,6 +32,7 @@ When a rider requests a trip, the Ride service saves it and publishes `ride.requ
 | Ride | Tracks a trip from request through matching and completion or cancellation | Ride ID, rider ID, optional driver ID, pickup and drop-off details, status, estimated and actual fares, timestamps |
 | Driver location | Stores each driver's latest reported position in the Redis GEO index `drivers:locations` | Driver ID, longitude, latitude |
 
+<br>
 
 ## Kafka events
 
