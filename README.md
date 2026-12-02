@@ -34,15 +34,6 @@ When a rider requests a trip, the Ride service saves it and publishes `ride.requ
 
 <br>
 
-## Kafka events
-
-| Event | Publisher | Consumers | Key fields |
-| --- | --- | --- | --- |
-| `ride.requested` | Ride | Matching | Ride ID, rider ID, pickup and drop-off addresses and coordinates |
-| `ride.matched` | Matching | Ride and Notification | Ride ID, rider ID, driver ID, driver coordinates, distance to pickup in kilometers |
-
-<br>
-
 ## APIs Design
 
 ```text
@@ -126,6 +117,15 @@ POST /api/v1/internal/email/verification
  Redis GEO Search
  (Nearby Drivers)
 ```
+
+<br>
+
+## Kafka events
+
+| Event | Publisher | Consumers | Key fields |
+| --- | --- | --- | --- |
+| `ride.requested` | Ride | Matching | Ride ID, rider ID, pickup and drop-off addresses and coordinates |
+| `ride.matched` | Matching | Ride and Notification | Ride ID, rider ID, driver ID, driver coordinates, distance to pickup in kilometers |
 
 <br>
 
