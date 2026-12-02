@@ -90,8 +90,6 @@ POST /api/v1/internal/email/verification
 
 ```
 
-The notification stream delivers live ride-match alerts using Server-Sent Events (SSE). The internal email endpoint receives `recipient` and `verificationUrl` from the Authentication service.
-
 <br>
 
 ## Architecture
