@@ -13,10 +13,8 @@ This project started with a question I had while using Uber. After I tapped to r
 | Matching | Consumes `ride.requested` from Kafka, queries the Location service, scores nearby drivers, and publishes `ride.matched` when it selects a driver. |
 | Notification | Sends verification links by email and pushes ride-match alerts to riders.|
 
-When a rider requests a trip, the Ride service saves it and publishes `ride.requested`. After Matching finds and get a driver and publishes `ride.matched`, the Ride service records the assignment and the Notification service sends the alerts. 
 
-
-**Tech stack** · React, Java, Spring Boot, MySQL, Redis, Kafka, Docker, AWS
+<ins>**Tech stack**: React, Java, Spring Boot, MySQL, Redis, Kafka, Docker, AWS<ins>
 
 <br>
 
