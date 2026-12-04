@@ -120,6 +120,7 @@ POST /api/v1/internal/email/verification
 
 <br>
 
+
 ## Kafka events
 
 | Event | Publisher | Consumers | Key fields |
@@ -188,3 +189,27 @@ POST /api/v1/internal/email/verification
 <br>
 
 <img width="560" height="290" alt="image" src="https://github.com/user-attachments/assets/b1f784b3-de80-4f42-8027-b1e84767de6b" />
+
+<br>
+
+## Simulation results
+
+In this 30-second local test, 600 simulated drivers sent GPS updates to the Spring Boot Location Service while the simulator searched for drivers near different pickup points. The service used Redis GEO to store and search driver positions.
+
+### Driver location updates
+
+After their starting positions were loaded, each driver sent 10 new GPS positions, about one every three seconds. Each update replaced that driver's previous position in Redis. The simulator removed all test drivers after the run.
+
+| Total location updates | Average updates per second |
+| ---: | ---: |
+| 6,000 | About 200 |
+
+### Nearby-driver searches
+
+| Total nearby searches | Average searches per second | HTTP response time for 95% of searches |
+| ---: | ---: | ---: |
+| 300 | About 10 | About 81 ms or less |
+
+All measured searches returned 10 drivers within 5 km of the pickup, closest first.
+
+
